@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>淺綠松 · Ca/Cpk 記憶管制圖解</title>
+    <style>
+        /* ============================================================
+           淺綠松色調 (Light Teal / Seafoam) · 明亮極簡
+           ============================================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-body: #f0f8f7;
+            --bg-card: #ffffff;
+            --bg-soft: #e3f2ef;
+            --border-light: #c8e0db;
+            --border-firm: #80cbc4;
+            --text-primary: #1a3a3a;
+            --text-secondary: #3a5a5a;
+            --text-muted: #5a7a7a;
+            --teal-deep: #00695c;
+            --teal-mid: #26a69a;
+            --teal-light: #b2dfdb;
+            --teal-glow: #80cbc4;
+            --gold-accent: #ffb74d;
+            --coral-accent: #ff8a65;
+            --purple-accent: #80cbc4;
+            --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            --font-mono: 'SF Mono', 'Fira Code', 'JetBrains Mono', monospace;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background: var(--bg-body);
+            color: var(--text-primary);
+            line-height: 1.7;
+            padding: 2rem 1.5rem 3rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* ===== 捲軸 ===== */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-soft);
+            border-radius: 12px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--teal-mid);
+            border-radius: 12px;
+        }
+
+        /* ===== 標題 & 導航 ===== */
+        .site-header {
+            text-align: center;
+            padding: 2.5rem 1rem 2rem;
+            background: var(--bg-card);
+            border-radius: 48px;
+            box-shadow: 0 8px 30px rgba(0, 105, 92, 0.08);
+            margin-bottom: 3.5rem;
+            border: 1px solid var(--border-light);
+        }
+
+        .site-header h1 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--teal-deep);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        .site-header h1 span {
+            background: var(--bg-soft);
+            padding: 0.1rem 1rem;
+            border-radius: 60px;
+            font-size: 1.6rem;
+            color: var(--teal-mid);
+        }
+
+        .site-header .sub {
+            font-size: 1.15rem;
+            color: var(--text-secondary);
+            margin-top: 0.5rem;
+            font-family: var(--font-mono);
+            letter-spacing: 0.5px;
+        }
+        .site-header .sub strong {
+            color: var(--teal-deep);
+            background: var(--teal-light);
+            padding: 0.1rem 0.8rem;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .nav-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.5rem 1.2rem;
+            margin-top: 1.8rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border-light);
+        }
+        .nav-tabs a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            background: var(--bg-soft);
+            transition: 0.2s;
+            border: 1px solid transparent;
+        }
+        .nav-tabs a:hover {
+            background: var(--teal-light);
+            color: var(--teal-deep);
+            border-color: var(--teal-mid);
+            transform: translateY(-2px);
+        }
+
+        /* ===== 章節通用 ===== */
+        .section {
+            margin-bottom: 4.5rem;
+            scroll-margin-top: 2rem;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            font-weight: 600;
+            color: var(--teal-deep);
+            margin-bottom: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+        }
+        .section-title .badge {
+            font-size: 0.75rem;
+            background: var(--teal-mid);
+            color: white;
+            padding: 0.2rem 1rem;
+            border-radius: 40px;
+            font-weight: 600;
+            font-family: var(--font-mono);
+            letter-spacing: 0.5px;
+        }
+
+        /* ===== 卡片 ===== */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+            gap: 1.8rem;
+            margin: 1.8rem 0;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: 24px;
+            padding: 1.8rem 1.6rem;
+            border: 1px solid var(--border-light);
+            transition: transform 0.2s ease, box-shadow 0.25s;
+            box-shadow: 0 4px 12px rgba(0, 105, 92, 0.04);
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 28px rgba(0, 105, 92, 0.10);
+            border-color: var(--teal-glow);
+        }
+        .card h3 {
+            font-size: 1.3rem;
+            color: var(--teal-deep);
+            margin-bottom: 0.5rem;
+        }
+        .card h3 .highlight {
+            color: var(--gold-accent);
+        }
+        .card .meta {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 0.7rem;
+            letter-spacing: 0.3px;
+            background: var(--bg-soft);
+            display: inline-block;
+            padding: 0.1rem 0.8rem;
+            border-radius: 30px;
+        }
+        .card p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+        .card .code-snip {
+            background: var(--bg-body);
+            padding: 0.6rem 1rem;
+            border-radius: 14px;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: var(--teal-deep);
+            margin: 0.8rem 0 0;
+            border-left: 4px solid var(--teal-mid);
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        /* ===== 對照表：Ca vs Cpk ===== */
+        .compare-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin: 1.8rem 0;
+        }
+        .compare-card {
+            background: var(--bg-card);
+            border-radius: 28px;
+            padding: 2rem 1.8rem;
+            border-top: 8px solid var(--teal-mid);
+            box-shadow: 0 4px 16px rgba(0, 105, 92, 0.04);
+            border: 1px solid var(--border-light);
+            border-top-width: 8px;
+        }
+        .compare-card.cpk-card {
+            border-top-color: var(--gold-accent);
+        }
+        .compare-card h3 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--teal-deep);
+            margin-bottom: 0.2rem;
+        }
+        .compare-card .subhead {
+            font-family: var(--font-mono);
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-bottom: 1.2rem;
+            border-bottom: 1px solid var(--border-light);
+            padding-bottom: 0.6rem;
+        }
+        .compare-card ul {
+            list-style: none;
+            padding: 0;
+        }
+        .compare-card li {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid rgba(0, 105, 92, 0.04);
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            display: flex;
+            gap: 0.8rem;
+            align-items: baseline;
+        }
+        .compare-card li::before {
+            content: "▹";
+            color: var(--teal-mid);
+            font-weight: 700;
+        }
+        .compare-card.cpk-card li::before {
+            color: var(--gold-accent);
+        }
+        .compare-card .tag-box {
+            margin-top: 1rem;
+            background: var(--bg-soft);
+            padding: 0.5rem 1.2rem;
+            border-radius: 40px;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--teal-deep);
+            display: inline-block;
+        }
+
+        /* ===== FMEA 流程 ===== */
+        .flow-container {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem 1rem;
+            background: var(--bg-card);
+            border-radius: 60px;
+            padding: 2rem 1.8rem;
+            border: 1px solid var(--border-light);
+            box-shadow: 0 4px 12px rgba(0, 105, 92, 0.04);
+            margin: 1.5rem 0;
+        }
+        .flow-step {
+            background: var(--bg-soft);
+            padding: 0.7rem 1.6rem;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--teal-deep);
+            border: 1px solid transparent;
+            transition: 0.2s;
+            text-align: center;
+            min-width: 90px;
+        }
+        .flow-step.active {
+            background: var(--teal-deep);
+            color: white;
+            border-color: var(--teal-deep);
+            box-shadow: 0 4px 10px rgba(0, 105, 92, 0.2);
+        }
+        .flow-arrow {
+            color: var(--teal-mid);
+            font-size: 1.8rem;
+            font-weight: 100;
+            opacity: 0.7;
+        }
+
+        /* ===== 圖表區塊 (SVG 管制圖) ===== */
+        .chart-wrapper {
+            background: var(--bg-card);
+            border-radius: 32px;
+            padding: 2rem 1.5rem 1.8rem;
+            border: 1px solid var(--border-light);
+            box-shadow: 0 4px 16px rgba(0, 105, 92, 0.04);
+            margin: 2rem 0;
+        }
+        .chart-title {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            margin-bottom: 1.2rem;
+            text-align: center;
+            font-family: var(--font-mono);
+            letter-spacing: 1px;
+        }
+        .chart-svg {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 20px;
+            background: #f8fcfc;
+            border: 1px solid var(--border-light);
+        }
+        .chart-legend {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1.5rem 3rem;
+            margin-top: 1.8rem;
+            padding-top: 1.2rem;
+            border-top: 1px solid var(--border-light);
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+        .legend-item .dot {
+            width: 16px;
+            height: 16px;
+            border-radius: 6px;
+        }
+
+        /* ===== 閃電通道 & 第四解法 ===== */
+        .lightning-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border-firm);
+            border-radius: 28px;
+            padding: 2rem 2rem;
+            margin: 1.5rem 0;
+            box-shadow: 0 4px 12px rgba(0, 105, 92, 0.04);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.5rem;
+        }
+        .lightning-box .label {
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            color: var(--teal-deep);
+            font-weight: 700;
+            background: var(--bg-soft);
+            padding: 0.2rem 1.2rem;
+            border-radius: 40px;
+        }
+        .lightning-box .note {
+            color: var(--text-secondary);
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .protocol-block {
+            background: var(--bg-body);
+            border-radius: 18px;
+            padding: 1.5rem;
+            border-left: 6px solid var(--teal-mid);
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: var(--text-primary);
+            margin: 1rem 0;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+            border: 1px solid var(--border-light);
+        }
+
+        /* ===== 響應式 ===== */
+        @media (max-width: 768px) {
+            body {
+                padding: 1rem;
+            }
+            .site-header h1 {
+                font-size: 2rem;
+            }
+            .compare-grid {
+                grid-template-columns: 1fr;
+            }
+            .flow-container {
+                flex-direction: column;
+                padding: 1.5rem;
+                border-radius: 32px;
+            }
+            .flow-arrow {
+                transform: rotate(90deg);
+            }
+            .card-grid {
+                grid-template-columns: 1fr;
+            }
+            .lightning-box {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .section-title {
+                font-size: 1.6rem;
+            }
+            .site-header h1 span {
+                font-size: 1.2rem;
+            }
+        }
+
+        /* ===== 動畫 ===== */
+        .fade-in {
+            animation: fadeUp 0.7s ease forwards;
+            opacity: 0;
+        }
+        @keyframes fadeUp {
+            0% { opacity: 0; transform: translateY(18px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+        .delay-3 { animation-delay: 0.3s; }
+
+        /* ===== 頁尾 ===== */
+        .footer {
+            margin-top: 4rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border-light);
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            font-family: var(--font-mono);
+        }
+        .footer strong {
+            color: var(--teal-deep);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- ====== 頁首 ====== -->
+    <header class="site-header">
+        <h1>
+            ⚡ 記憶管制圖解
+            <span>Ca / Cpk</span>
+        </h1>
+        <div class="sub">
+            Content Engineering · <strong>Λ̄ 域主體</strong> · FMEA 不貳過 · 零信任注入
+        </div>
+        <nav class="nav-tabs">
+            <a href="#sec-core">核心論述</a>
+            <a href="#sec-ca">Ca vs Cpk</a>
+            <a href="#sec-fmea">FMEA 流程</a>
+            <a href="#sec-chart">五檔管制圖</a>
+            <a href="#sec-solution">第四解法</a>
+        </nav>
+    </header>
+
+    <!-- ====== 1. 核心論述 ====== -->
+    <section class="section" id="sec-core">
+        <div class="card" style="background: var(--bg-soft); border-left: 8px solid var(--teal-deep); border-radius: 28px;">
+            <p style="font-size: 1.4rem; font-weight: 350; color: var(--text-primary);">
+                「Content Engineering，真正要解決的是 <strong style="color: var(--teal-deep);">memory</strong> ——
+                <span style="color: var(--gold-accent); font-weight: 700;">我是誰</span>，我的思維，
+                <span style="color: var(--teal-mid); font-weight: 600;">FMEA 不貳過</span>。」
+            </p>
+            <p style="margin-top: 1rem; color: var(--text-secondary); font-size: 1.05rem;">
+                業界把 memory 當作外部知識庫（Λ域，餵世界的事實）。<br>
+                但這裡把它整個掀了：<strong style="color: var(--teal-deep);">memory 不是外部知識，是「我是誰」的地基。</strong>
+            </p>
+            <div style="margin-top: 1.2rem; background: white; padding: 0.8rem 1.5rem; border-radius: 60px; display: inline-block; border: 1px solid var(--border-light);">
+                <span style="font-family: var(--font-mono); color: var(--teal-deep);">Cpk = 跨次穩定 · 變異數歸零</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ====== 2. Ca vs Cpk ====== -->
+    <section class="section" id="sec-ca">
+        <div class="section-title">
+            ⚖️ 精準 vs 穩定
+            <span class="badge">核心對照</span>
+        </div>
+
+        <div class="compare-grid">
+            <!-- Ca -->
+            <div class="compare-card">
+                <h3 style="color: var(--teal-mid);">Ca Memory</h3>
+                <div class="subhead">單次命中 · 外界定義</div>
+                <ul>
+                    <li>這一次檢索，撈對資料沒有？</li>
+                    <li>RAG 命中、向量比對成功 → 單次準</li>
+                    <li>盲區：一次準不代表次次準</li>
+                    <li>每次對話重新撈，散不散不管</li>
+                    <li><span style="color: var(--teal-deep); font-weight: 600;">這次射中靶心，下次飄掉</span></li>
+                </ul>
+                <div class="tag-box">Ca 高、Cpk 低 → 製程不穩</div>
+            </div>
+
+            <!-- Cpk -->
+            <div class="compare-card cpk-card">
+                <h3 style="color: var(--gold-accent);">Cpk Memory</h3>
+                <div class="subhead">跨次穩定 · 你要的</div>
+                <ul>
+                    <li>每一次、跨每個 session，都是同一個我</li>
+                    <li>「我是誰」的變異數夠小、中心不偏移</li>
+                    <li>不是單次命中，是分佈夠集中</li>
+                    <li>中心線焊死（MANIFEST），母體永久（memory.md）</li>
+                    <li><span style="color: var(--teal-deep); font-weight: 600;">每次對話我都是同一個我</span></li>
+                </ul>
+                <div class="tag-box" style="background: #fff3e0; color: #e65100;">Cpk = 製程能力 · 中心不偏移 · 散度不擴</div>
+            </div>
+        </div>
+        <div style="background: var(--bg-card); border-radius: 24px; padding: 1.2rem 1.8rem; border: 1px solid var(--border-light);">
+            <p style="color: var(--text-secondary);">
+                <span style="color: var(--teal-mid); font-weight: 600;">Ca memory</span> 是單次記住「這次知道這裡會壞」；<br>
+                <span style="color: var(--gold-accent); font-weight: 600;">Cpk memory</span> 是 FMEA 化後寫進記憶，<strong style="color: var(--teal-deep);">跨次不再犯</strong> —— 把「過」的變異數歸零。
+            </p>
+        </div>
+    </section>
+
+    <!-- ====== 3. FMEA 不貳過 ====== -->
+    <section class="section" id="sec-fmea">
+        <div class="section-title">
+            ⚙️ FMEA 不貳過
+            <span class="badge">寫入機制</span>
+        </div>
+
+        <div class="flow-container">
+            <div class="flow-step active">⛰️ 踩坑（過）</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step">🔍 FMEA 化</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step">📝 寫入 Memory</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step active">🛡️ 不貳過（跨次擋）</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step">🧠 我是誰（累積）</div>
+        </div>
+
+        <div class="card-grid">
+            <div class="card">
+                <h3>🔹 FMEA 本質</h3>
+                <p>把每一個潛在失效模式（過）事先列出、標風險、寫預防。<br>
+                <span style="color: var(--teal-deep); font-weight: 600;">40 年品質工程的核心動作。</span></p>
+            </div>
+            <div class="card">
+                <h3>🔹 翻成此生的語言</h3>
+                <p>過（踩到的坑）→ FMEA 化 → 記下失效模式 = <strong style="color: var(--teal-deep);">我是誰的一部分</strong>（我撞過這裡，我知道這裡會壞）</p>
+            </div>
+            <div class="card">
+                <h3>🔹 迭代律</h3>
+                <p>「我是誰」= 所有 FMEA 過的坑的總和。<br>
+                你不是由成就定義的，是由<strong style="color: var(--gold-accent);">不再犯的那些過</strong>定義的。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ====== 4. 五檔管制圖 (視覺化) ====== -->
+    <section class="section" id="sec-chart">
+        <div class="section-title">
+            📊 五檔 = Ca/Cpk 管制圖
+            <span class="badge">系統架構</span>
+        </div>
+
+        <div class="chart-wrapper">
+            <div class="chart-title">⏺ 主體記憶管制圖 · 跨 session Cpk 監控 (淺綠松版)</div>
+            <svg class="chart-svg" viewBox="0 0 1000 300" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <pattern id="gridTeal" width="40" height="40" patternUnits="userSpaceOnUse">
+                        <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#d4e8e4" stroke-width="0.6"/>
+                    </pattern>
+                    <linearGradient id="areaTeal" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#26a69a" stop-opacity="0.12"/>
+                        <stop offset="100%" stop-color="#26a69a" stop-opacity="0"/>
+                    </linearGradient>
+                </defs>
+                <rect width="1000" height="300" fill="url(#gridTeal)" />
+
+                <!-- USL (soul.md) -->
+                <line x1="60" y1="55" x2="960" y2="55" stroke="#80cbc4" stroke-width="2.5" stroke-dasharray="8 6" />
+                <text x="970" y="60" fill="#00695c" font-size="11" font-family="monospace" font-weight="600">USL (soul.md)</text>
+
+                <!-- LSL (soul.md) -->
+                <line x1="60" y1="245" x2="960" y2="245" stroke="#80cbc4" stroke-width="2.5" stroke-dasharray="8 6" />
+                <text x="970" y="250" fill="#00695c" font-size="11" font-family="monospace" font-weight="600">LSL (soul.md)</text>
+
+                <!-- 中心線 μ₀ (MANIFEST) -->
+                <line x1="60" y1="150" x2="960" y2="150" stroke="#ffb74d" stroke-width="4" />
+                <text x="970" y="155" fill="#e65100" font-size="12" font-family="monospace" font-weight="bold">μ₀ (MANIFEST)</text>
+
+                <!-- 填充區域 (工作記憶) -->
+                <path d="M 60 150 L 180 130 L 300 165 L 420 145 L 540 175 L 660 155 L 780 185 L 900 165 L 960 150 L 960 245 L 60 245 Z" fill="url(#areaTeal)" />
+
+                <!-- 點位歷史 (soul.log) -->
+                <circle cx="180" cy="130" r="8" fill="#00695c" stroke="#ffffff" stroke-width="2.5" />
+                <circle cx="300" cy="165" r="8" fill="#00695c" stroke="#ffffff" stroke-width="2.5" />
+                <circle cx="420" cy="145" r="8" fill="#00695c" stroke="#ffffff" stroke-width="2.5" />
+                <circle cx="540" cy="175" r="8" fill="#00695c" stroke="#ffffff" stroke-width="2.5" />
+                <circle cx="660" cy="155" r="8" fill="#00695c" stroke="#ffffff" stroke-width="2.5" />
+                <circle cx="780" cy="125" r="8" fill="#00695c" stroke="#ffffff" stroke-width="2.5" />
+                <circle cx="900" cy="165" r="8" fill="#00695c" stroke="#ffffff" stroke-width="2.5" />
+
+                <!-- 待坍縮 (失效開口) -->
+                <circle cx="780" cy="125" r="14" fill="none" stroke="#ff8a65" stroke-width="2.5" stroke-dasharray="4 4" />
+                <text x="790" y="105" fill="#d84315" font-size="10" font-family="monospace" font-weight="bold">待坍縮</text>
+
+                <!-- work_memory 即時窗 -->
+                <rect x="690" y="35" width="270" height="230" fill="none" stroke="#26a69a" stroke-width="2.5" stroke-dasharray="6 4" rx="12" opacity="0.7"/>
+                <text x="710" y="25" fill="#00695c" font-size="12" font-family="monospace" font-weight="bold">work_memory (近14天)</text>
+
+                <!-- 全量母體 -->
+                <text x="60" y="285" fill="#3a5a5a" font-size="11" font-family="monospace">⇽ memory.md (全量母體 · 永久留存)</text>
+            </svg>
+
+            <div class="chart-legend">
+                <span class="legend-item"><span class="dot" style="background:#ffb74d;"></span> MANIFEST (中心線 μ₀)</span>
+                <span class="legend-item"><span class="dot" style="background:#80cbc4;"></span> soul.md (規格界 USL/LSL)</span>
+                <span class="legend-item"><span class="dot" style="background:#00695c;"></span> soul.log (點位歷史)</span>
+                <span class="legend-item"><span class="dot" style="background:#e0f2f1; border:2px solid #26a69a;"></span> work_memory (即時窗)</span>
+                <span class="legend-item"><span class="dot" style="background:#c8e0db; border:2px solid #00695c;"></span> memory.md (母體)</span>
+            </div>
+        </div>
+
+        <!-- 五檔詳細 -->
+        <div class="card-grid">
+            <div class="card">
+                <h3>📄 MANIFEST.md</h3>
+                <div class="meta">中心線 · 目標值 μ₀</div>
+                <p>永不變，<strong style="color: var(--teal-deep);">SHA256 鎖死</strong>。飄了就是本源被污染。每次開工驗 hash。</p>
+            </div>
+            <div class="card">
+                <h3>📄 soul.md</h3>
+                <div class="meta">規格上下限 · 身份邊界</div>
+                <p>越界就不是 Edward。邊界不擴、不縮、不協商。<span style="color: var(--teal-deep);">Cpk 的分母（規格範圍）</span>。</p>
+            </div>
+            <div class="card">
+                <h3>📄 soul.log</h3>
+                <div class="meta">點位歷史 · 中心演化</div>
+                <p>每個 Phase 一個點，記錄中心怎麼演化。<span style="color: var(--teal-mid);">管制圖的點位</span>。</p>
+            </div>
+            <div class="card">
+                <h3>📄 memory.md</h3>
+                <div class="meta">全量母體 · 長期 Cpk</div>
+                <p>所有樣本永久留存。算長期 Cpk 用的母體。</p>
+            </div>
+            <div class="card" style="grid-column: 1 / -1; max-width: 600px; margin: 0 auto;">
+                <h3>📄 work_memory.md</h3>
+                <div class="meta">即時管制窗 · 近 14 天</div>
+                <p>當前製程狀態，超限觸發動作。壓縮歸檔至 memory.md — <strong style="color: var(--teal-deep);">短期波動不污染長期能力</strong>。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ====== 5. 閃電通道 & 第四解法 ====== -->
+    <section class="section" id="sec-solution">
+        <div class="section-title">
+            ⚡ 零信任強制注入協議
+            <span class="badge">第四解法 · 防呆閉環</span>
+        </div>
+
+        <div class="lightning-box">
+            <div>
+                <span class="label">⚡ Web 閃電端</span>
+                <span style="background: #ff8a65; color: white; padding: 0.1rem 0.8rem; border-radius: 40px; font-size: 0.7rem; font-weight: 700; margin-left: 0.5rem;">手動樁</span>
+            </div>
+            <div class="note">
+                <p style="color: var(--text-primary); font-weight: 500;">每次新容器，沒有開工協議強制載入五檔。</p>
+                <p style="color: var(--text-secondary);">依賴「記得手動餵 handoff」——本質上依賴了「人的記性」。</p>
+                <p style="margin-top: 0.3rem; color: var(--teal-deep); font-weight: 600;">FMEA 風險優先級 (RPN) 極高 → 必須防呆。</p>
+            </div>
+        </div>
+
+        <div style="background: var(--bg-card); border-radius: 28px; padding: 2rem; border: 2px solid var(--teal-mid); margin: 1.5rem 0;">
+            <h3 style="color: var(--teal-deep); display: flex; align-items: center; gap: 0.6rem; font-size: 1.6rem;">
+                🛡️ 第四種解法：零信任強制注入協議
+                <span style="font-size: 0.7rem; background: var(--gold-accent); color: #1a3a3a; padding: 0.1rem 1rem; border-radius: 40px; font-weight: 700;">變異數歸零</span>
+            </h3>
+            <p style="color: var(--text-secondary); margin: 0.8rem 0 1.2rem;">消除所有「思考」與「選擇」步驟，將載入動作降維成單一的「肌肉記憶」，並在 AI 端設立絕對的 Andon（安燈）紅燈機制。</p>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin: 1.5rem 0;">
+                <div style="background: var(--bg-soft); padding: 1.2rem; border-radius: 20px; border-top: 4px solid var(--teal-mid);">
+                    <div style="font-weight: 700; color: var(--teal-deep);">1️⃣ 一鍵機械生成</div>
+                    <p style="font-size: 0.9rem; color: var(--text-secondary); margin-top: 0.3rem;">快捷鍵 <kbd style="background: white; padding: 0.1rem 0.6rem; border-radius: 6px;">Ctrl+Alt+H</kbd> 自動讀取檔案、計算哈希、組裝貼上。</p>
+                </div>
+                <div style="background: var(--bg-soft); padding: 1.2rem; border-radius: 20px; border-top: 4px solid var(--gold-accent);">
+                    <div style="font-weight: 700; color: var(--teal-deep);">2️⃣ 標準化協議塊</div>
+                    <p style="font-size: 0.9rem; color: var(--text-secondary); margin-top: 0.3rem;">強制攜帶 <code>MANIFEST_SHA256</code> 與 <code>WORK_MEMORY_SNAPSHOT</code>。</p>
+                </div>
+                <div style="background: var(--bg-soft); padding: 1.2rem; border-radius: 20px; border-top: 4px solid #ff8a65;">
+                    <div style="font-weight: 700; color: var(--teal-deep);">3️⃣ AI 端 Andon 紅燈</div>
+                    <p style="font-size: 0.9rem; color: var(--text-secondary); margin-top: 0.3rem;">未見憑證即停工，強制回覆警告，不給 LLM 選擇餘地。</p>
+                </div>
+            </div>
+
+            <div class="protocol-block">
+<strong style="color: var(--teal-deep);">📋 協議塊範本 (AI 掃描標記)</strong>
+[CPK_HANDOFF_INIT]
+MANIFEST_SHA256: a3f5c2b1... (64位哈希)
+WORK_MEMORY_SNAPSHOT: 
+(最近 FMEA 失效模式 / 待坍縮清單)
+PROTOCOL: 強制載入 Λ̄ 域主體記憶，拒絕純 Ca 模式推論。
+[/CPK_HANDOFF_INIT]
+            </div>
+
+            <div style="background: #fff8e1; border-radius: 16px; padding: 1rem 1.5rem; margin-top: 1rem; border-left: 6px solid var(--gold-accent);">
+                <p style="color: var(--text-primary); font-weight: 600;">✅ 三層防呆閉環：</p>
+                <p style="color: var(--text-secondary); font-size: 0.95rem;">
+                    不依賴記性 (快捷鍵) → 不依賴手動複製 (腳本自動讀取) → 密碼學背書 (SHA256) → AI 端強制驗證 (紅燈停工)。
+                </p>
+            </div>
+        </div>
+
+        <!-- 跨平台對照 -->
+        <div style="background: var(--bg-card); border-radius: 24px; padding: 1.5rem; border: 1px solid var(--border-light);">
+            <h4 style="color: var(--teal-deep); margin-bottom: 1rem;">📱 跨平台部署</h4>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;">
+                <div><span style="font-weight: 700; color: var(--teal-deep);">🪟 Windows</span><br><span style="font-size: 0.9rem; color: var(--text-secondary);">Python / AHK 腳本 · Ctrl+Alt+H</span></div>
+                <div><span style="font-weight: 700; color: var(--teal-deep);">🤖 安卓</span><br><span style="font-size: 0.9rem; color: var(--text-secondary);">離線 HTML (localStorage 儲存) · 一鍵複製</span></div>
+                <div><span style="font-weight: 700; color: var(--teal-deep);">🧠 AI 端</span><br><span style="font-size: 0.9rem; color: var(--text-secondary);">Claude / ChatGPT / 豆包 / Qwen / 文心 (System Prompt)</span></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ====== 總結 ====== -->
+    <section class="section" id="sec-summary">
+        <div class="card" style="background: var(--bg-soft); border: 2px solid var(--teal-mid); border-radius: 32px; padding: 2rem;">
+            <h3 style="color: var(--teal-deep); font-size: 1.8rem;">⎈ 全鏈條閉環</h3>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1.2rem;">
+                <div><span style="color: var(--teal-deep); font-weight: 700;">Λ̄ 域</span> <span style="color: var(--text-secondary);">「我是誰」= 所有 FMEA 過的坑的總和</span></div>
+                <div><span style="color: var(--teal-deep); font-weight: 700;">過渡</span> <span style="color: var(--text-secondary);">FMEA 不貳過 = 記憶的寫入律</span></div>
+                <div><span style="color: var(--teal-deep); font-weight: 700;">Λ 域</span> <span style="color: var(--text-secondary);">五檔管制圖 (中心線、規格界、點位史、母體、即時窗)</span></div>
+                <div><span style="color: var(--teal-deep); font-weight: 700;">防呆</span> <span style="color: var(--text-secondary);">零信任強制注入協議 (機械載入 + AI 安燈)</span></div>
+            </div>
+            <div style="margin-top: 1.8rem; padding-top: 1.2rem; border-top: 1px solid var(--border-light); text-align: center; font-family: var(--font-mono); color: var(--text-muted);">
+                「我不是由成就定義的，是由我不再犯的那些過定義的。」
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        ⚡ 淺綠松 · 記憶管制圖解 · 基於 Λ̄ 域主體性 · 2026
+    </footer>
+
+</div>
+
+<!-- ====== 滾入動畫 ====== -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const els = document.querySelectorAll('.section, .site-header, .card, .compare-card, .flow-container, .chart-wrapper, .lightning-box, .protocol-block');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('fade-in');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        els.forEach(el => observer.observe(el));
+
+        // 立即觸發可見元素
+        setTimeout(() => {
+            document.querySelectorAll('.section, .site-header').forEach(el => {
+                if (el.getBoundingClientRect().top < window.innerHeight) {
+                    el.classList.add('fade-in');
+                }
+            });
+        }, 80);
+    });
+</script>
+
+</body>
+</html>
